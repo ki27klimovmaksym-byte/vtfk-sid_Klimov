@@ -1,0 +1,34 @@
+pub mod logscan;
+
+fn generate_key(seed: &str) -> String {
+    seed.as_bytes()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+fn main() {
+    println!(
+        "{}",
+        logscan::decode_fragment(String::from("sector-a4-hotel"))
+    );
+    println!("{}", logscan::pick_longer_coordinate("50.45N", "30.5234E"));
+    let key = generate_key("sidkit test seed");
+    println!("{key}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn generate_key_is_deterministic() {
+        assert_eq!(generate_key("same seed"), generate_key("same seed"));
+        assert_ne!(generate_key("same seed"), generate_key("different seed"));
+    }
+
+    #[test]
+    fn generate_key_hex_encodes_seed_bytes() {
+        assert_eq!(generate_key("abc"), "616263");
+    }
+}
