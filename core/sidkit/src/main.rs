@@ -1,3 +1,4 @@
+pub mod guard;
 pub mod logscan;
 
 fn generate_key(seed: &str) -> String {
@@ -8,6 +9,18 @@ fn generate_key(seed: &str) -> String {
 }
 
 fn main() {
+    let mut node = guard::GuardNode {
+        id: "PX-07".into(),
+        state: guard::NodeState::Alert(55),
+        sensor: Some(guard::SensorReading {
+            value: 95.0,
+            ts: 7,
+            calibration: Some(guard::Calibration { offset: 0.5 }),
+        }),
+    };
+    node.escalate();
+    println!("{}", guard::describe(&node));
+    println!("{}", guard::sensor_summary(&node));
     println!(
         "{}",
         logscan::decode_fragment(String::from("sector-a4-hotel"))
