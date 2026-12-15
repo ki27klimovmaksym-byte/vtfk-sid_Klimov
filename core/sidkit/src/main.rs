@@ -1,4 +1,5 @@
 pub mod guard;
+pub mod intel;
 pub mod logscan;
 
 fn generate_key(seed: &str) -> String {
@@ -9,6 +10,27 @@ fn generate_key(seed: &str) -> String {
 }
 
 fn main() {
+    let paths: Vec<String> = std::env::args().skip(1).collect();
+    if !paths.is_empty() {
+        let refs: Vec<&str> = paths.iter().map(String::as_str).collect();
+        let journal = concat!(env!("CARGO_MANIFEST_DIR"), "/incidents.log");
+        println!(
+            "Прочитано {}/{} файлів",
+            intel::process_all(&refs, journal),
+            refs.len()
+        );
+        for path in &paths {
+            match intel::decode_log(path) {
+                Ok(lines) => {
+                    for line in lines {
+                        println!("{line}");
+                    }
+                }
+                Err(err) => eprintln!("{path}: {err:?}"),
+            }
+        }
+        return;
+    }
     let mut node = guard::GuardNode {
         id: "PX-07".into(),
         state: guard::NodeState::Alert(55),

@@ -1,0 +1,16 @@
+name: sidkit tests
+on:
+  push:
+    paths:
+      - 'core/sidkit/**'
+      - '.github/workflows/sidkit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test sidkit
+        run: cargo test --manifest-path core/sidkit/Cargo.toml -- --nocapture
